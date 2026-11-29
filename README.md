@@ -1,4 +1,4 @@
-# KDE Plasma 6 Desktop Audio Control Widget
+# plasmaMixer — KDE Plasma 6 Desktop Audio Control Widget
 
 A modern, tactile, and highly optimized desktop widget (Plasmoid) for **KDE Plasma 6** featuring hardware-style rotary knobs, live GPU-accelerated VU meters, multi-microphone and multi-output device switching, per-application volume control, and customizable themes.
 
@@ -41,13 +41,13 @@ A modern, tactile, and highly optimized desktop widget (Plasmoid) for **KDE Plas
 
 1. Clone the repository into your preferred workspace:
    ```bash
-   git clone https://github.com/guitareren/KDE_SOUND_WIDGET.git ~/KDE_SOUND_WIDGET
+   git clone https://github.com/guitareren/plasmaMixer.git ~/plasmaMixer
    ```
 
 2. Link the widget to your local Plasma applets directory:
    ```bash
    mkdir -p ~/.local/share/plasma/plasmoids
-   ln -sfn ~/KDE_SOUND_WIDGET ~/.local/share/plasma/plasmoids/io.github.guitareren.audiocontrol
+   ln -sfn ~/plasmaMixer ~/.local/share/plasma/plasmoids/io.github.guitareren.plasmamixer
    ```
 
 3. Reload Plasma desktop shell to discover the new widget:
@@ -55,7 +55,7 @@ A modern, tactile, and highly optimized desktop widget (Plasmoid) for **KDE Plas
    systemctl --user restart plasma-plasmashell
    ```
 
-4. Right-click on your desktop, choose **Add Widgets...**, search for **"Ses Denetimi"** or **"audiocontrol"**, and drag it onto your desktop!
+4. Right-click on your desktop, choose **Add Widgets...**, search for **"plasmaMixer"**, and drag it onto your desktop!
 
 ---
 
@@ -64,7 +64,7 @@ A modern, tactile, and highly optimized desktop widget (Plasmoid) for **KDE Plas
 You can preview and test the widget in a standalone test window without altering your desktop setup:
 
 ```bash
-plasmawindowed io.github.guitareren.audiocontrol &
+plasmawindowed io.github.guitareren.plasmamixer &
 ```
 
 ---
