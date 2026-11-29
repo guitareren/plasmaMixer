@@ -86,8 +86,9 @@ PlasmoidItem {
             name: "Breeze",
             displayName: "Breeze (Plasma)",
             isBreeze: true,
+            isDark: Kirigami.Theme.backgroundColor.hslLightness < 0.5,
             bg: Kirigami.Theme.backgroundColor,
-            cardBg: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06),
+            cardBg: Kirigami.Theme.backgroundColor,
             border: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.15),
             text: Kirigami.Theme.textColor,
             subText: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.7),
@@ -103,8 +104,9 @@ PlasmoidItem {
             name: "Warm Vintage Cream",
             displayName: "Warm Vintage Cream",
             isBreeze: false,
+            isDark: false,
             bg: "#f5f0e8",
-            cardBg: "#ebe3d5",
+            cardBg: "#f5f0e8",
             border: "#d49a3d",
             text: "#1a2744",
             subText: "#4a5568",
@@ -120,8 +122,9 @@ PlasmoidItem {
             name: "Cyber Dark Glass",
             displayName: "Cyber Dark Glass",
             isBreeze: false,
-            bg: "#e60f141d",
-            cardBg: "#73182436",
+            isDark: true,
+            bg: "#0f141d",
+            cardBg: "#182436",
             border: "#00f0ff",
             text: "#e6f8ff",
             subText: "#6ee7b7",
@@ -137,8 +140,9 @@ PlasmoidItem {
             name: "Nordic Frost",
             displayName: "Nordic Frost",
             isBreeze: false,
-            bg: "#f22e3440",
-            cardBg: "#803b4252",
+            isDark: true,
+            bg: "#2e3440",
+            cardBg: "#3b4252",
             border: "#88c0d0",
             text: "#eceff4",
             subText: "#d8dee9",
@@ -152,7 +156,36 @@ PlasmoidItem {
         }
     ]
 
-    readonly property var activeTheme: themes[currentThemeIndex]
+    // Glass level: opacity of the cards (0 = fully clear, 1 = solid). Same model and default
+    // as the spotyWidget plasmoid so both widgets look alike side by side on the desktop.
+    property real glassLevel: 0.45
+
+    function clamp01(v) {
+        return Math.max(0.0, Math.min(1.0, v));
+    }
+
+    // Multiply a colour's own alpha by f (opaque bases end up at exactly f).
+    function glassy(c, f) {
+        const col = Qt.lighter(c, 1.0);
+        return Qt.rgba(col.r, col.g, col.b, clamp01(col.a * f));
+    }
+
+    readonly property var activeTheme: {
+        const t = themes[currentThemeIndex];
+        // Light themes need a bit more body or dark text gets lost on busy wallpapers.
+        const g = clamp01(glassLevel * (t.isDark ? 1.0 : 1.35));
+        return Object.assign({}, t, {
+            cardBg: glassy(t.cardBg, g),
+            hoverBg: glassy(t.cardBg, clamp01(g * 1.15 + 0.1)),
+            pressedBg: glassy(t.cardBg, clamp01(g * 1.3 + 0.15)),
+            border: glassy(t.border, clamp01(g + 0.2)),
+            knobBody: glassy(t.knobBody, clamp01(g + 0.15)),
+            knobTrack: glassy(t.knobTrack, clamp01(g + 0.3)),
+            // Thin bright rim + top sheen give the "glass" edge
+            glassRim: t.isDark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.55),
+            glassSheen: t.isDark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.30)
+        });
+    }
 
     // PulseAudio backend objects with fallback to Server
     readonly property var defaultSink: PulseAudio.PreferredDevice.sink || PulseAudio.Server.defaultSink
@@ -275,8 +308,8 @@ PlasmoidItem {
                         Layout.fillWidth: false
                         radius: 6
                         color: viewToggleMouseArea.pressed
-                               ? Qt.darker(root.activeTheme.cardBg, 1.1)
-                               : (viewToggleMouseArea.containsMouse ? Qt.lighter(root.activeTheme.cardBg, 1.05) : root.activeTheme.cardBg)
+                               ? root.activeTheme.pressedBg
+                               : (viewToggleMouseArea.containsMouse ? root.activeTheme.hoverBg : root.activeTheme.cardBg)
                         border.color: root.activeTheme.border
                         border.width: 1
 
@@ -331,8 +364,8 @@ PlasmoidItem {
                         background: Rectangle {
                             radius: 6
                             color: themeBtn.down
-                                   ? Qt.darker(root.activeTheme.cardBg, 1.1)
-                                   : (themeBtn.hovered ? Qt.lighter(root.activeTheme.cardBg, 1.05) : root.activeTheme.cardBg)
+                                   ? root.activeTheme.pressedBg
+                                   : (themeBtn.hovered ? root.activeTheme.hoverBg : root.activeTheme.cardBg)
                             border.color: root.activeTheme.border
                             border.width: 1
                         }
@@ -408,8 +441,19 @@ PlasmoidItem {
                         Layout.minimumHeight: Kirigami.Units.gridUnit * 5
                         radius: 8
                         color: root.activeTheme.cardBg
-                        border.color: root.activeTheme.border
+                        border.color: root.activeTheme.glassRim
                         border.width: 1
+
+                        // Frosted-glass sheen: light on the top edge, fading out downwards
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            radius: parent.radius - 1
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: root.activeTheme.glassSheen }
+                                GradientStop { position: 0.45; color: "transparent" }
+                            }
+                        }
                         implicitHeight: outputColumn.implicitHeight + Math.round(Kirigami.Units.smallSpacing * 1.5)
 
                         ColumnLayout {
@@ -534,8 +578,8 @@ PlasmoidItem {
                                         background: Rectangle {
                                             radius: 6
                                             color: outputMuteBtn.down
-                                                   ? Qt.darker(root.activeTheme.cardBg, 1.1)
-                                                   : (outputMuteBtn.hovered ? Qt.lighter(root.activeTheme.cardBg, 1.05) : "transparent")
+                                                   ? root.activeTheme.pressedBg
+                                                   : (outputMuteBtn.hovered ? root.activeTheme.hoverBg : "transparent")
                                             border.color: (root.defaultSink && root.defaultSink.muted)
                                                           ? root.activeTheme.meterPeak
                                                           : root.activeTheme.border
@@ -565,8 +609,19 @@ PlasmoidItem {
                         Layout.minimumHeight: Kirigami.Units.gridUnit * 5
                         radius: 8
                         color: root.activeTheme.cardBg
-                        border.color: root.activeTheme.border
+                        border.color: root.activeTheme.glassRim
                         border.width: 1
+
+                        // Frosted-glass sheen: light on the top edge, fading out downwards
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            radius: parent.radius - 1
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: root.activeTheme.glassSheen }
+                                GradientStop { position: 0.45; color: "transparent" }
+                            }
+                        }
                         implicitHeight: micColumn.implicitHeight + Math.round(Kirigami.Units.smallSpacing * 1.5)
 
                         ColumnLayout {
@@ -691,8 +746,8 @@ PlasmoidItem {
                                         background: Rectangle {
                                             radius: 6
                                             color: micMuteBtn.down
-                                                   ? Qt.darker(root.activeTheme.cardBg, 1.1)
-                                                   : (micMuteBtn.hovered ? Qt.lighter(root.activeTheme.cardBg, 1.05) : "transparent")
+                                                   ? root.activeTheme.pressedBg
+                                                   : (micMuteBtn.hovered ? root.activeTheme.hoverBg : "transparent")
                                             border.color: (root.defaultMic && root.defaultMic.muted)
                                                           ? root.activeTheme.meterPeak
                                                           : root.activeTheme.border
@@ -773,10 +828,21 @@ PlasmoidItem {
                                 height: appItemColumn.implicitHeight + (Kirigami.Units.smallSpacing * 2)
                                 radius: 8
                                 color: root.activeTheme.cardBg
-                                border.color: root.activeTheme.border
+                                border.color: root.activeTheme.glassRim
                                 border.width: 1
 
                                 readonly property var pObject: model.PulseObject
+
+                                // Frosted-glass sheen: light on the top edge, fading out downwards
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: 1
+                                    radius: parent.radius - 1
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: root.activeTheme.glassSheen }
+                                        GradientStop { position: 0.45; color: "transparent" }
+                                    }
+                                }
 
                                 ColumnLayout {
                                     id: appItemColumn
