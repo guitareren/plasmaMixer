@@ -25,7 +25,8 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
 
     // Language detection and bilingual translations
-    readonly property bool isTurkish: Qt.locale().name.toLowerCase().startsWith("tr")
+    // uiLanguages honours KDE's language setting (LANGUAGE) before LANG, same as spotyWidget
+    readonly property bool isTurkish: String((Qt.locale().uiLanguages || [Qt.locale().name])[0] || "").toLowerCase().startsWith("tr")
 
     readonly property var translations: {
         "en": {
@@ -75,7 +76,7 @@ PlasmoidItem {
         return str;
     }
 
-    // Tab state (0: Aygıtlar / Devices, 1: Uygulamalar / Apps)
+    // Tab state (0: Devices, 1: Apps)
     property int currentTabIndex: 0
 
     // Multi-Theme Engine State (0: Breeze, 1: Vintage Cream, 2: Cyber Dark Glass, 3: Nordic Frost)
@@ -210,7 +211,7 @@ PlasmoidItem {
         sourceModel: PulseAudio.SinkInputModel { id: sinkInputModel }
     }
 
-    // Volume Intensity Monitors (Active only when visible & tab is Aygıtlar)
+    // Volume intensity monitors (active only when visible and on the Devices tab)
     readonly property PulseAudio.VolumeMonitor sinkMonitor: PulseAudio.VolumeMonitor {
         id: sinkMonitor
         target: (root.visible && root.currentTabIndex === 0 && Boolean(root.defaultSink) && !root.defaultSink.muted) ? root.defaultSink : null
@@ -298,7 +299,7 @@ PlasmoidItem {
                         Layout.fillWidth: true
                     }
 
-                    // View Toggle Button (Aygıtlar <-> Uygulamalar)
+                    // View toggle button (Devices <-> Apps)
                     Rectangle {
                         id: viewToggleBtn
                         implicitWidth: Kirigami.Units.gridUnit * 1.5
@@ -432,7 +433,7 @@ PlasmoidItem {
                         }
 
                     // ------------------------------------------
-                    // KART 1: Ses Çıkışı (Master Output Device)
+                    // CARD 1: Audio output (master output device)
                     // ------------------------------------------
                     Rectangle {
                         id: outputCard
@@ -465,7 +466,7 @@ PlasmoidItem {
                             anchors.rightMargin: Kirigami.Units.smallSpacing
                             spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
 
-                            // Çıkış Aygıtı Seçimi
+                            // Output device picker
                             PlasmaComponents.ComboBox {
                                 id: sinkComboBox
                                 implicitWidth: 100
@@ -506,13 +507,13 @@ PlasmoidItem {
                                 }
                             }
 
-                            // Rotary Dial + Mute Düğmesi Düzeni (Entegre Canlı VU Metre)
+                            // Rotary dial + mute button layout (with integrated live VU meter)
                             RowLayout {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 spacing: Kirigami.Units.mediumSpacing
 
-                                // Sol: Retro Rotary Knob ile Entegre Canlı VU Metre
+                                // Left: retro rotary knob with integrated live VU meter
                                 RotaryKnob {
                                     id: masterKnob
                                     implicitWidth: Math.round(Math.min(Kirigami.Units.gridUnit * 4.2, (outputCard.width > 0 ? outputCard.width * 0.45 : Kirigami.Units.gridUnit * 4.2)))
@@ -533,7 +534,7 @@ PlasmoidItem {
                                     }
                                 }
 
-                                // Sağ: Mute Düğmesi ve Durum
+                                // Right: mute button and status
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
@@ -600,7 +601,7 @@ PlasmoidItem {
                     }
 
                     // ------------------------------------------
-                    // KART 2: Mikrofon (Microphone)
+                    // CARD 2: Microphone
                     // ------------------------------------------
                     Rectangle {
                         id: micCard
@@ -633,7 +634,7 @@ PlasmoidItem {
                             anchors.rightMargin: Kirigami.Units.smallSpacing
                             spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
 
-                            // Giriş Aygıtı (Mikrofon) Seçimi
+                            // Input device (microphone) picker
                             PlasmaComponents.ComboBox {
                                 id: micComboBox
                                 implicitWidth: 100
@@ -674,13 +675,13 @@ PlasmoidItem {
                                 }
                             }
 
-                            // Rotary Dial + Mute Düğmesi Düzeni (Entegre Canlı VU Metre)
+                            // Rotary dial + mute button layout (with integrated live VU meter)
                             RowLayout {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 spacing: Kirigami.Units.mediumSpacing
 
-                                // Sol: Mikrofon Rotary Knob ile Entegre Canlı VU Metre
+                                // Left: microphone rotary knob with integrated live VU meter
                                 RotaryKnob {
                                     id: micKnob
                                     implicitWidth: Math.round(Math.min(Kirigami.Units.gridUnit * 4.2, (micCard.width > 0 ? micCard.width * 0.45 : Kirigami.Units.gridUnit * 4.2)))
@@ -701,7 +702,7 @@ PlasmoidItem {
                                     }
                                 }
 
-                                // Sağ: Mute Düğmesi ve Durum
+                                // Right: mute button and status
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
@@ -784,7 +785,7 @@ PlasmoidItem {
                             }
                         }
 
-                        // Boş Durum (Empty State)
+                        // Empty state
                         ColumnLayout {
                             anchors.centerIn: parent
                             visible: root.filteredAppStreams.count === 0
@@ -814,7 +815,7 @@ PlasmoidItem {
                             }
                         }
 
-                        // Aktif Ses Akışları Listesi (App Streams ListView)
+                        // Active audio streams list (app streams ListView)
                         ListView {
                             anchors.fill: parent
                             visible: root.filteredAppStreams.count > 0
