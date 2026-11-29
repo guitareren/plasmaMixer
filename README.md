@@ -1,74 +1,84 @@
-# plasmaMixer — KDE Plasma 6 Desktop Audio Control Widget
+# plasmaMixer
 
-A modern, tactile, and highly optimized desktop widget (Plasmoid) for **KDE Plasma 6** featuring hardware-style rotary knobs, live GPU-accelerated VU meters, multi-microphone and multi-output device switching, per-application volume control, and customizable themes.
+A tactile desktop audio widget for **KDE Plasma 6**. It has hardware-style rotary knobs with built-in live VU meters, output and microphone switching, per-application volume and frosted glass themes.
 
 ![KDE Plasma 6](https://img.shields.io/badge/KDE-Plasma%206-blue?logo=kde)
-![License](https://img.shields.io/badge/License-GPL%203.0+-green)
-![Architecture](https://img.shields.io/badge/Architecture-QML%20%7C%20QtQuick.Shapes%20%7C%20PulseAudioQt-orange)
+![License](https://img.shields.io/badge/License-GPL--3.0%2B-green)
+![Built with](https://img.shields.io/badge/Built%20with-QML%20%7C%20QtQuick.Shapes%20%7C%20plasma--pa-orange)
 
 ---
 
 ## Features
 
-- **Retro Radio-Style Rotary Knobs**:
-  - Tactile rotary dial controls (-135° to +135°) for master output and microphone volume.
-  - Interactive with vertical mouse dragging and precision mouse wheel scrolling.
-- **Embedded Real-Time VU / Peak Meter**:
-  - Live sound intensity / peak amplitude is drawn directly into the knob's arc as a contrasting pulse wave.
-  - **100% GPU-Accelerated**: Built with `QtQuick.Shapes` (`PathAngleArc`) and GPU vertex shaders. Zero JavaScript math loops on paint, practically 0.0% CPU overhead even at high refresh rates.
-- **Multi-Device Output & Input Switching**:
-  - Dedicated dropdown menus (`ComboBox`) to switch both default speaker/headphone output sinks and input microphones (USB, headset, webcam, or line-in) on the fly.
-- **Per-Application Volume Control (Apps View)**:
-  - Dynamic stream management powered by `PulseAudio.SinkInputModel`. View active audio-playing apps (Spotify, Firefox, games) and control their volume and mute state individually.
-- **Single-Click View Toggle**:
-  - Compact `[ 🔊 Aygıtlar ⇆ ]` / `[ 📱 Uygulamalar ⇆ ]` pill button to switch seamlessly between master devices and active applications.
-- **Multi-Theme Engine**:
-  - Switch on the fly between 4 distinct visual themes:
-    - **Breeze**: Native KDE Plasma transparent integration.
-    - **Warm Vintage Cream**: Vintage radio aesthetic with warm cream cards (`#ebe3d5`), deep navy text (`#1a2744`), and amber gold accents (`#d49a3d`).
-    - **Cyber Dark Glass**: Dark translucent glass (`#0f141d`) with vibrant neon cyan and magenta accents.
-    - **Nordic Frost**: Polar slate (`#2e3440`), arctic cyan (`#88c0d0`), and crisp white.
-- **True Desktop Transparency**:
-  - Configured with `Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground` so the widget floats cleanly directly on your desktop wallpaper without any unwanted opaque container frames.
-- **PipeWire DSP Optimization**:
-  - Automatically detaches `VolumeMonitor` targets when muted to halt PipeWire audio signal DSP processing.
+- **Rotary knobs**:
+  - Retro-style dials (−135° to +135°) for master output and microphone volume.
+  - Drag up or down to turn them, or use the mouse wheel for fine steps.
+- **Live VU meter inside the knob**: the current signal level is drawn as a pulse along the knob's arc. It uses `QtQuick.Shapes` (`PathAngleArc`), so there is no per-frame JavaScript drawing.
+- **Device switching**: dropdowns to change the default output (speakers, headphones, HDMI…) and input (USB, headset, webcam, line-in) on the fly.
+- **Per-application volume**: the Apps view lists every app that is playing audio (Spotify, browsers, games…), with its own volume and mute.
+- **One-click view toggle**: the header icon switches between **Devices** and **Apps**.
+- **Frosted glass themes**: Breeze (follows your Plasma colours), Warm Vintage Cream, Cyber Dark Glass and Nordic Frost. All four share one glass level with a bright rim and a soft top sheen. The cards float straight on the wallpaper, with no Plasma frame around them.
+- **Low idle cost**: VU monitoring stops while a device is muted, the widget is hidden or the Apps view is open.
+- **English and Turkish**: the language follows your system automatically. Any other language falls back to English.
+
+---
+
+## Requirements
+
+- KDE Plasma 6
+- Plasma's audio applet library (`plasma-pa`):
+  - `plasma6-pa` on openSUSE
+  - `plasma-pa` on Arch and Fedora
+  - installed by default on most Plasma desktops
+- PipeWire (with `pipewire-pulse`) or PulseAudio
 
 ---
 
 ## Installation
 
-### Manual / Development Setup (Symlink)
-
-1. Clone the repository into your preferred workspace:
+1. Clone the repository:
    ```bash
    git clone https://github.com/guitareren/plasmaMixer.git ~/plasmaMixer
    ```
 
-2. Link the widget to your local Plasma applets directory:
+2. Link it into your local Plasma widgets folder:
    ```bash
    mkdir -p ~/.local/share/plasma/plasmoids
    ln -sfn ~/plasmaMixer ~/.local/share/plasma/plasmoids/io.github.guitareren.plasmamixer
    ```
 
-3. Reload Plasma desktop shell to discover the new widget:
+3. Restart Plasma so it finds the new widget:
    ```bash
    systemctl --user restart plasma-plasmashell
    ```
 
-4. Right-click on your desktop, choose **Add Widgets...**, search for **"plasmaMixer"**, and drag it onto your desktop!
+4. Right-click the desktop, choose **Add Widgets…**, search for **plasmaMixer** and drag it onto the desktop.
 
----
-
-## Live Preview (Standalone Window)
-
-You can preview and test the widget in a standalone test window without altering your desktop setup:
-
+### Update
 ```bash
-plasmawindowed io.github.guitareren.plasmamixer &
+cd ~/plasmaMixer && git pull && systemctl --user restart plasma-plasmashell
+```
+
+### Uninstall
+Remove the widget from the desktop, then:
+```bash
+rm ~/.local/share/plasma/plasmoids/io.github.guitareren.plasmamixer
 ```
 
 ---
 
-## License
+## Preview in a window
 
-GPL-3.0-or-later.
+Try the widget in a standalone window without touching your desktop:
+
+```bash
+plasmawindowed io.github.guitareren.plasmamixer
+```
+
+---
+
+## Related
+- [spotyWidget](https://github.com/guitareren/spotyWidget): a sibling Spotify app and Plasma widget with a rotary volume knob, using the same glass styling.
+
+## License
+[GPL-3.0-or-later](LICENSE)
