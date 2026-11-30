@@ -157,8 +157,7 @@ PlasmoidItem {
         }
     ]
 
-    // Glass level: opacity of the cards (0 = fully clear, 1 = solid). Same model and default
-    // as the plasmaWidget plasmoid so both widgets look alike side by side on the desktop.
+    // Glass level: opacity of the cards (0 = fully clear, 1 = solid).
     property real glassLevel: 0.45
 
     function clamp01(v) {
