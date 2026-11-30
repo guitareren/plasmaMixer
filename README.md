@@ -77,8 +77,5 @@ plasmawindowed io.github.guitareren.plasmamixer
 
 ---
 
-## Related
-- [spotyWidget](https://github.com/guitareren/spotyWidget): a sibling Spotify app and Plasma widget with a rotary volume knob, using the same glass styling.
-
 ## License
 [GPL-3.0-or-later](LICENSE)

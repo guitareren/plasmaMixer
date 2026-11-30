@@ -25,7 +25,7 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
 
     // Language detection and bilingual translations
-    // uiLanguages honours KDE's language setting (LANGUAGE) before LANG, same as spotyWidget
+    // uiLanguages honours KDE's language setting (LANGUAGE) before LANG
     readonly property bool isTurkish: String((Qt.locale().uiLanguages || [Qt.locale().name])[0] || "").toLowerCase().startsWith("tr")
 
     readonly property var translations: {
@@ -158,7 +158,7 @@ PlasmoidItem {
     ]
 
     // Glass level: opacity of the cards (0 = fully clear, 1 = solid). Same model and default
-    // as the spotyWidget plasmoid so both widgets look alike side by side on the desktop.
+    // as the plasmaWidget plasmoid so both widgets look alike side by side on the desktop.
     property real glassLevel: 0.45
 
     function clamp01(v) {
