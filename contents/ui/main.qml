@@ -36,12 +36,12 @@ PlasmoidItem {
             "unmute": "Unmute",
             "mute": "Mute",
             "muted": "Muted",
-            "live_vu_output": "Live VU Output",
+            "output_device": "Output device",
             "no_device": "No Output Device",
             "unmute_mic": "Unmute Mic",
             "mute_mic": "Mute Mic",
             "mic_muted": "Microphone Muted",
-            "live_vu_input": "Live VU Input",
+            "input_device": "Input device",
             "no_mic": "No Microphone",
             "no_apps": "No Active Applications",
             "no_apps_desc": "Applications playing audio will automatically appear here.",
@@ -54,12 +54,12 @@ PlasmoidItem {
             "unmute": "Sesi Aç",
             "mute": "Sesi Kapat",
             "muted": "Sessiz",
-            "live_vu_output": "Canlı VU Çıkış",
+            "output_device": "Çıkış aygıtı",
             "no_device": "Aygıt Yok",
             "unmute_mic": "Mikrofonu Aç",
             "mute_mic": "Mikrofonu Kapat",
             "mic_muted": "Mikrofon Kapalı",
-            "live_vu_input": "Canlı VU Giriş",
+            "input_device": "Giriş aygıtı",
             "no_mic": "Mikrofon Yok",
             "no_apps": "Çalan Uygulama Yok",
             "no_apps_desc": "Herhangi bir medya veya tarayıcı sesi başladığında burada listelenecektir.",
@@ -208,17 +208,6 @@ PlasmoidItem {
     readonly property PulseAudio.PulseObjectFilterModel filteredAppStreams: PulseAudio.PulseObjectFilterModel {
         id: filteredAppStreams
         sourceModel: PulseAudio.SinkInputModel { id: sinkInputModel }
-    }
-
-    // Volume intensity monitors (active only when visible and on the Devices tab)
-    readonly property PulseAudio.VolumeMonitor sinkMonitor: PulseAudio.VolumeMonitor {
-        id: sinkMonitor
-        target: (root.visible && root.currentTabIndex === 0 && Boolean(root.defaultSink) && !root.defaultSink.muted) ? root.defaultSink : null
-    }
-
-    readonly property PulseAudio.VolumeMonitor micMonitor: PulseAudio.VolumeMonitor {
-        id: micMonitor
-        target: (root.visible && root.currentTabIndex === 0 && Boolean(root.defaultMic) && !root.defaultMic.muted) ? root.defaultMic : null
     }
 
     // Normal 100% volume constant from org.kde.plasma.private.volume's PulseAudio type
@@ -510,13 +499,13 @@ PlasmoidItem {
                                 }
                             }
 
-                            // Rotary dial + mute button layout (with integrated live VU meter)
+                            // Rotary dial + mute button layout
                             RowLayout {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 spacing: Kirigami.Units.mediumSpacing
 
-                                // Left: retro rotary knob with integrated live VU meter
+                                // Left: retro rotary knob
                                 RotaryKnob {
                                     id: masterKnob
                                     implicitWidth: Math.round(Math.min(Kirigami.Units.gridUnit * 4.2, (outputCard.width > 0 ? outputCard.width * 0.45 : Kirigami.Units.gridUnit * 4.2)))
@@ -525,7 +514,6 @@ PlasmoidItem {
                                     to: root.normalVolume
                                     stepSize: root.normalVolume / 100
                                     value: root.defaultSink ? root.defaultSink.volume : 0
-                                    peakVolume: (root.visible && root.currentTabIndex === 0 && Boolean(root.defaultSink) && !root.defaultSink.muted) ? root.sinkMonitor.volume : 0.0
                                     muted: root.defaultSink ? root.defaultSink.muted : false
                                     accentColor: root.activeTheme.accent
                                     bodyColor: root.activeTheme.knobBody
@@ -594,7 +582,7 @@ PlasmoidItem {
                                     }
 
                                     Text {
-                                        text: root.defaultSink ? (root.defaultSink.muted ? root.t("muted") : root.t("live_vu_output")) : root.t("no_device")
+                                        text: root.defaultSink ? (root.defaultSink.muted ? root.t("muted") : root.t("output_device")) : root.t("no_device")
                                         font.pixelSize: 11
                                         color: root.activeTheme.subText
                                         elide: Text.ElideRight
@@ -680,13 +668,13 @@ PlasmoidItem {
                                 }
                             }
 
-                            // Rotary dial + mute button layout (with integrated live VU meter)
+                            // Rotary dial + mute button layout
                             RowLayout {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 spacing: Kirigami.Units.mediumSpacing
 
-                                // Left: microphone rotary knob with integrated live VU meter
+                                // Left: microphone rotary knob
                                 RotaryKnob {
                                     id: micKnob
                                     implicitWidth: Math.round(Math.min(Kirigami.Units.gridUnit * 4.2, (micCard.width > 0 ? micCard.width * 0.45 : Kirigami.Units.gridUnit * 4.2)))
@@ -695,7 +683,6 @@ PlasmoidItem {
                                     to: root.normalVolume
                                     stepSize: root.normalVolume / 100
                                     value: root.defaultMic ? root.defaultMic.volume : 0
-                                    peakVolume: (root.visible && root.currentTabIndex === 0 && Boolean(root.defaultMic) && !root.defaultMic.muted) ? root.micMonitor.volume : 0.0
                                     muted: root.defaultMic ? root.defaultMic.muted : false
                                     accentColor: root.activeTheme.accent
                                     bodyColor: root.activeTheme.knobBody
@@ -764,7 +751,7 @@ PlasmoidItem {
                                     }
 
                                     Text {
-                                        text: root.defaultMic ? (root.defaultMic.muted ? root.t("mic_muted") : root.t("live_vu_input")) : root.t("no_mic")
+                                        text: root.defaultMic ? (root.defaultMic.muted ? root.t("mic_muted") : root.t("input_device")) : root.t("no_mic")
                                         font.pixelSize: 11
                                         color: root.activeTheme.subText
                                         elide: Text.ElideRight

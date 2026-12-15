@@ -13,10 +13,8 @@ Item {
     property real stepSize: 655.36
     property bool muted: false
 
-    property real peakVolume: 0.0
-    property color peakColor: Qt.darker(control.accentColor, 1.5)
-
     property color accentColor: "#d49a3d"
+    property color mutedColor: "#7f8c8d"
     property color bodyColor: "#2b2b2b"
     property color textColor: "#ffffff"
     property color trackColor: Qt.rgba(1, 1, 1, 0.15)
@@ -31,10 +29,6 @@ Item {
     property bool isDragging: false
     property real dragStartY: 0
     property real dragStartValue: 0
-
-    Behavior on peakVolume {
-        NumberAnimation { duration: 60; easing.type: Easing.OutQuad }
-    }
 
     onTargetAngleChanged: {
         if (!isDragging) {
@@ -51,8 +45,8 @@ Item {
     Shape {
         id: dialShape
         anchors.fill: parent
-        layer.enabled: true
-        layer.samples: 4
+        preferredRendererType: Shape.CurveRenderer
+        visible: control.arcRadius > 0
 
         // Background track
         ShapePath {
@@ -73,7 +67,7 @@ Item {
 
         // Active volume arc
         ShapePath {
-            strokeColor: control.muted ? "#7f8c8d" : control.accentColor
+            strokeColor: control.fraction > 0.005 ? (control.muted ? control.mutedColor : control.accentColor) : "transparent"
             strokeWidth: 3.5
             capStyle: ShapePath.RoundCap
             fillColor: "transparent"
@@ -85,23 +79,6 @@ Item {
                 radiusY: control.arcRadius
                 startAngle: 135
                 sweepAngle: control.fraction * 270
-            }
-        }
-
-        // Live peak intensity pulse arc
-        ShapePath {
-            strokeColor: control.peakColor
-            strokeWidth: 5.0
-            capStyle: ShapePath.RoundCap
-            fillColor: "transparent"
-
-            PathAngleArc {
-                centerX: control.width / 2
-                centerY: control.height / 2
-                radiusX: control.arcRadius
-                radiusY: control.arcRadius
-                startAngle: 135
-                sweepAngle: (control.fraction * Math.min(1.0, Math.max(0.0, control.peakVolume))) * 270
             }
         }
     }
