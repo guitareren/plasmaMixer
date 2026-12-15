@@ -221,12 +221,16 @@ PlasmoidItem {
         target: (root.visible && root.currentTabIndex === 0 && Boolean(root.defaultMic) && !root.defaultMic.muted) ? root.defaultMic : null
     }
 
+    // Normal 100% volume constant from org.kde.plasma.private.volume's PulseAudio type
+    // (prefixed twice because the module itself is imported `as PulseAudio`)
+    readonly property int normalVolume: PulseAudio.PulseAudio.NormalVolume
+
     // Volume formatting helper
     function formatVolume(val) {
         if (val === undefined || val === null) {
             return "0%";
         }
-        return Math.round((val / 65536) * 100) + "%";
+        return Math.round((val / root.normalVolume) * 100) + "%";
     }
 
     // Compact Representation (for panel placement)
@@ -518,6 +522,8 @@ PlasmoidItem {
                                     implicitWidth: Math.round(Math.min(Kirigami.Units.gridUnit * 4.2, (outputCard.width > 0 ? outputCard.width * 0.45 : Kirigami.Units.gridUnit * 4.2)))
                                     implicitHeight: implicitWidth
                                     Layout.alignment: Qt.AlignVCenter
+                                    to: root.normalVolume
+                                    stepSize: root.normalVolume / 100
                                     value: root.defaultSink ? root.defaultSink.volume : 0
                                     peakVolume: (root.visible && root.currentTabIndex === 0 && Boolean(root.defaultSink) && !root.defaultSink.muted) ? root.sinkMonitor.volume : 0.0
                                     muted: root.defaultSink ? root.defaultSink.muted : false
@@ -686,6 +692,8 @@ PlasmoidItem {
                                     implicitWidth: Math.round(Math.min(Kirigami.Units.gridUnit * 4.2, (micCard.width > 0 ? micCard.width * 0.45 : Kirigami.Units.gridUnit * 4.2)))
                                     implicitHeight: implicitWidth
                                     Layout.alignment: Qt.AlignVCenter
+                                    to: root.normalVolume
+                                    stepSize: root.normalVolume / 100
                                     value: root.defaultMic ? root.defaultMic.volume : 0
                                     peakVolume: (root.visible && root.currentTabIndex === 0 && Boolean(root.defaultMic) && !root.defaultMic.muted) ? root.micMonitor.volume : 0.0
                                     muted: root.defaultMic ? root.defaultMic.muted : false
@@ -895,12 +903,20 @@ PlasmoidItem {
                                         }
 
                                         PlasmaComponents.Slider {
+                                            id: appSlider
                                             Layout.fillWidth: true
                                             from: 0
-                                            to: 65536
-                                            stepSize: 655.36
+                                            to: root.normalVolume
+                                            stepSize: root.normalVolume / 100
                                             enabled: pObject ? pObject.volumeWritable : false
-                                            value: pObject ? pObject.volume : 0
+
+                                            Binding {
+                                                target: appSlider
+                                                property: "value"
+                                                value: pObject ? pObject.volume : 0
+                                                when: !appSlider.pressed
+                                                restoreMode: Binding.RestoreNone
+                                            }
 
                                             onMoved: {
                                                 if (pObject) {
